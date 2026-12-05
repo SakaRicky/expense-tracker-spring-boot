@@ -1,0 +1,89 @@
+name: Senior Dev PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  senior-dev-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Run Maven Build & Tests (if pom.xml exists)
+        run: |
+          if [ -f "mvnw" ]; then
+            chmod +x mvnw
+            ./mvnw test
+          elif [ -f "pom.xml" ]; then
+            mvn test
+          else
+            echo "No pom.xml yet — skipping Maven test."
+          fi
+
+      - name: Gemini Senior Dev Review
+        uses: actions/github-script@v7
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        with:
+          script: |
+            const { execSync } = require('child_process');
+            const fs = require('fs');
+
+            const pr = context.payload.pull_request;
+            const diff = execSync(`git diff origin/${pr.base.ref}...HEAD`).toString().slice(0, 25000);
+            const commits = execSync(`git log origin/${pr.base.ref}..HEAD --pretty=format:"%s"`).toString();
+            const roadmap = fs.existsSync('ROADMAP.md') ? fs.readFileSync('ROADMAP.md', 'utf8') : '';
+
+            const prompt = `You are a supportive, strict Senior Spring Boot Engineer reviewing a Junior Developer's Pull Request.
+            
+            ROADMAP & STANDARDS:
+            ${roadmap}
+
+            PR TITLE: ${pr.title}
+            PR DESCRIPTION: ${pr.body || 'None'}
+            COMMIT MESSAGES:
+            ${commits}
+
+            GIT DIFF:
+            ${diff}
+
+            Evaluate:
+            1. Spring Boot & Java 21 best practices (constructor injection, record DTOs, no @Repository in controllers, Optional.orElseThrow(), @Valid, clean naming).
+            2. Commit message quality (Conventional Commits like feat:, fix:, chore:).
+            3. Architecture & edge cases.
+
+            Start your response with EXACTLY one of these two lines:
+            VERDICT: APPROVED
+            or
+            VERDICT: CHANGES_REQUESTED
+
+            Then provide concise, actionable feedback (bullet points). If CHANGES_REQUESTED, clearly list what must be fixed before merging.`;
+
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+
+            const data = await res.json();
+            const review = data.candidates?.[0]?.content?.parts?.[0]?.text || 'VERDICT: CHANGES_REQUESTED\n\nError: Could not get review from Gemini API.';
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr.number,
+              body: `### 👨‍💻 Senior Dev Review\n\n${review}`
+            });
+
+            if (review.includes('VERDICT: CHANGES_REQUESTED')) {
+              core.setFailed('Senior Dev requested changes. Address the PR comments and push new commits.');
+            }
