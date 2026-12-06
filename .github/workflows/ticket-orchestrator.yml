@@ -63,7 +63,6 @@ jobs:
               return;
             }
             const ticket = JSON.parse(data.candidates[0].content.parts[0].text);
-            const ticket = JSON.parse(data.candidates[0].content.parts[0].text);
 
             await github.rest.issues.create({
               owner: context.repo.owner,
