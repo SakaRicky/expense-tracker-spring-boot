@@ -7,7 +7,7 @@
 - **Architecture Growth:** Every ticket must include a short **"Architect's Corner"** section explaining *why* this pattern matters in production (trade-offs, scaling, or failure modes).
 
 ## Milestones (In Order)
-1. **Ticket 1 — Project Skeleton & Postgres Wiring:** Generate Spring Boot 3 / Java 21 Maven project (`start.spring.io`: Web, JPA, Validation, PostgreSQL Driver), configure `application.properties` for Postgres, and verify the app boots cleanly in Eclipse.
+1. **Ticket 1 — Project Skeleton & Postgres Wiring:** Generate Spring Boot 4 / Java 21 Maven project (`start.spring.io`: Web, JPA, Validation, PostgreSQL Driver), configure `application.properties` for Postgres, and verify the app boots cleanly in IntelliJ IDEA.
 2. **Ticket 2 — Data Layer (`@Entity` & `JpaRepository`):** Create the `Expense` entity (`id`, `description`, `amount` as `BigDecimal`, `category`, `createdAt`) and `ExpenseRepository` with one derived query (`findByCategory`).
 3. **Ticket 3 — Service Layer & Polymorphism:** Build `ExpenseService` with constructor injection, `Optional.orElseThrow()`, a Java Stream summary calculation, and a `Discount/Tax` or `ReportFormatter` interface pattern.
 4. **Ticket 4 — Web Boundary (`@RestController`, `record` DTOs & `@Valid`):** Create `CreateExpenseRequest` and `ExpenseResponse` records, and implement `POST /api/expenses`, `GET /api/expenses`, and `GET /api/expenses/{id}`.
