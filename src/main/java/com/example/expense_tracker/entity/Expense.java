@@ -3,7 +3,6 @@ import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "expenses")
@@ -22,7 +21,7 @@ public class Expense{
     private String category;
 
     @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     public Expense(){
 
@@ -35,6 +34,10 @@ public class Expense{
     }
 
     // getters and setters
+    public Long getId() {
+        return this.id;
+    }
+
     public String getDescription() {
         return this.description;
     }
@@ -45,6 +48,10 @@ public class Expense{
 
     public String getCategory () {
         return this.category;
+    }
+
+    public Instant getCreatedAt() {
+        return this.createdAt;
     }
 
     public void setDescription (String description) {
@@ -61,7 +68,7 @@ public class Expense{
     @PrePersist
     protected void onCreate() {
         if (this.createdAt == null) {
-            this.createdAt = LocalDateTime.from(Instant.now());
+            this.createdAt = Instant.now();
         }
     }
 
