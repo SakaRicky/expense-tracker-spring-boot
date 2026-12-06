@@ -58,6 +58,11 @@ jobs:
             });
 
             const data = await res.json();
+            if (!res.ok || !data.candidates) {
+              core.setFailed(`Gemini API Error (${res.status}): ${JSON.stringify(data)}`);
+              return;
+            }
+            const ticket = JSON.parse(data.candidates[0].content.parts[0].text);
             const ticket = JSON.parse(data.candidates[0].content.parts[0].text);
 
             await github.rest.issues.create({
