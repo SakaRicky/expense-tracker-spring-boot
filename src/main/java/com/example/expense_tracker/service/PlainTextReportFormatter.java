@@ -10,12 +10,6 @@ import java.util.List;
 public class PlainTextReportFormatter implements ReportFormatter {
     @Override
     public String format(List<Expense> expenses, BigDecimal total) {
-        BigDecimal totalAmount = BigDecimal.ZERO;
-        int expenseCount = 0;
-        for(Expense e: expenses){
-            totalAmount = totalAmount.add(e.getAmount());
-            expenseCount += 1;
-        }
-        return String.format("Total expense count %s, for a total amount %f.", expenseCount, totalAmount.floatValue());
+        return String.format("Total expense count %d, for a total amount %.2f.", expenses.size(), total);
     }
 }
