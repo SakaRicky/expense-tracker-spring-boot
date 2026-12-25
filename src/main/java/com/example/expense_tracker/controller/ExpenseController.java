@@ -24,7 +24,7 @@ public class ExpenseController {
     @ResponseStatus(HttpStatus.CREATED)
     public ExpenseResponse createExpense(@Valid @RequestBody CreateExpenseRequest createExpenseRequest){
 
-        Expense expenseToBeSaved = CreateExpenseRequest.toExpense(createExpenseRequest);
+        Expense expenseToBeSaved = createExpenseRequest.toExpense();
 
         Expense savedExpense = expenseService.createExpense(expenseToBeSaved);
 

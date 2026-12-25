@@ -13,26 +13,13 @@ public record CreateExpenseRequest(
         @NotBlank String category
 )
 {
-    public static Expense toExpense(CreateExpenseRequest createExpenseRequest){
-        if (createExpenseRequest == null){
-            return null;
-        }
+    public Expense toExpense(){
 
         Expense expense = new Expense();
-        expense.setAmount(createExpenseRequest.amount);
-        expense.setCategory(createExpenseRequest.category);
-        expense.setDescription(createExpenseRequest.description);
+        expense.setAmount(amount);
+        expense.setCategory(category);
+        expense.setDescription(description);
 
         return expense;
-    }
-    public static CreateExpenseRequest fromExpense(Expense expense){
-        if (expense == null) {
-            return null;
-        }
-        return new CreateExpenseRequest(
-                expense.getDescription(),
-                expense.getAmount(),
-                expense.getCategory()
-        );
     }
 }
