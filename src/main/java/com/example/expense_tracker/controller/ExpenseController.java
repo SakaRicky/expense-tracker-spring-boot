@@ -5,6 +5,7 @@ import com.example.expense_tracker.dto.ExpenseResponse;
 import com.example.expense_tracker.entity.Expense;
 import com.example.expense_tracker.service.ExpenseService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,25 +21,21 @@ public class ExpenseController {
     }
 
     @PostMapping
-    public Expense createExpense(@Valid @RequestBody CreateExpenseRequest createExpenseRequest){
+    @ResponseStatus(HttpStatus.CREATED)
+    public ExpenseResponse createExpense(@Valid @RequestBody CreateExpenseRequest createExpenseRequest){
 
-        Expense expenseToBeSaved = new Expense();
-        expenseToBeSaved.setDescription(createExpenseRequest.description());
-        expenseToBeSaved.setCategory(createExpenseRequest.category());
-        expenseToBeSaved.setAmount(createExpenseRequest.amount());
+        Expense expenseToBeSaved = CreateExpenseRequest.toExpense(createExpenseRequest);
 
-        return expenseService.createExpense(expenseToBeSaved);
+        Expense savedExpense = expenseService.createExpense(expenseToBeSaved);
+
+        return ExpenseResponse.fromExpense(savedExpense);
     }
 
     @GetMapping
     public List<ExpenseResponse> getExpenses(){
-        List<Expense> expenses = expenseService.getAllExpenses();
-        List<ExpenseResponse> expenseResponses = new java.util.ArrayList<>(List.of());
-
-        for (Expense expense: expenses){
-            expenseResponses.add(ExpenseResponse.fromExpense(expense));
-        }
-        return expenseResponses;
+        return expenseService.getAllExpenses().stream()
+                .map(ExpenseResponse::fromExpense)
+                .toList();
     }
 
     @GetMapping("/{id}")

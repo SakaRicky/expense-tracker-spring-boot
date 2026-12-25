@@ -9,11 +9,11 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 public record ExpenseResponse(
-        @NotNull Long id,
-        @NotBlank String description,
-        @NotNull @Positive BigDecimal amount,
-        @NotBlank String category,
-        @NotBlank Instant createdAt
+        Long id,
+        String description,
+        BigDecimal amount,
+        String category,
+        Instant createdAt
 )
 {
     public static Expense toExpense(ExpenseResponse expenseResponse){
